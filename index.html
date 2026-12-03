@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cổng Thông Tin & Học Liệu Số - Thầy Nguyễn Văn A</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font chữ Inter chuẩn hiện đại -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#1e3a8a', // Xanh navy giáo dục
+                        secondary: '#0284c7', // Xanh dương hiện đại
+                        accent: '#f59e0b', // Vàng điểm nhấn
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Hiệu ứng lật thẻ 3D cho Flashcard */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        /* Ẩn thanh cuộn ngang */
+        body {
+            overflow-x: hidden;
+        }
+        /* Hiệu ứng chuyển tab mượt mà */
+        .tab-content {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased flex flex-col min-h-screen">
+
+    <!-- ================= THANH ĐIỀU HƯỚNG (HEADER) ================= -->
+    <header class="bg-white shadow-sm sticky top-0 z-50 border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo / Tên Giáo Viên -->
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('home')">
+                    <div class="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center font-bold text-xl shadow-md">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <div>
+                        <span class="font-bold text-lg text-primary block leading-tight">Thầy Nguyễn Văn A</span>
+                        <span class="text-xs text-slate-500 font-medium">Giáo viên Chuyên ngành & CLIL</span>
+                    </div>
+                </div>
+
+                <!-- Menu Desktop -->
+                <nav class="hidden md:flex space-x-2">
+                    <button onclick="switchTab('home')" id="nav-home" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold bg-blue-50 text-primary transition-all">
+                        <i class="fa-solid fa-house mr-1.5"></i> Trang chủ
+                    </button>
+                    <button onclick="switchTab('portfolio')" id="nav-portfolio" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition-all">
+                        <i class="fa-solid fa-folder-open mr-1.5"></i> Hồ sơ & Tài liệu
+                    </button>
+                    <button onclick="switchTab('clil')" id="nav-clil" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition-all">
+                        <i class="fa-solid fa-language mr-1.5"></i> Góc Song ngữ (CLIL)
+                    </button>
+                    <button onclick="switchTab('quiz')" id="nav-quiz" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition-all">
+                        <i class="fa-solid fa-laptop-file mr-1.5"></i> Phòng thi Trắc nghiệm
+                    </button>
+                </nav>
+
+                <!-- Nút Menu Mobile -->
+                <div class="md:hidden flex items-center">
+                    <button onclick="toggleMobileMenu()" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100 focus:outline-none">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Mobile Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-100 px-4 pt-2 pb-4 space-y-1 shadow-lg">
+            <button onclick="switchTab('home'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-primary block">
+                <i class="fa-solid fa-house w-6"></i> Trang chủ
+            </button>
+            <button onclick="switchTab('portfolio'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-primary block">
+                <i class="fa-solid fa-folder-open w-6"></i> Hồ sơ & Tài liệu
+            </button>
+            <button onclick="switchTab('clil'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-primary block">
+                <i class="fa-solid fa-language w-6"></i> Góc Song ngữ (CLIL)
+            </button>
+            <button onclick="switchTab('quiz'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-primary block">
+                <i class="fa-solid fa-laptop-file w-6"></i> Phòng thi Trắc nghiệm
+            </button>
+        </div>
+    </header>
+
+    <!-- ================= NỘI DUNG CHÍNH (MAIN CONTENT) ================= -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- ----------------------------------------------------------------- -->
+        <!-- MỤC 1: TRANG CHỦ (HOME)                                           -->
+        <!-- ----------------------------------------------------------------- -->
+        <section id="tab-home" class="tab-content block">
+            <!-- Hero Banner -->
+            <div class="bg-gradient-to-br from-primary via-blue-800 to-secondary rounded-3xl p-8 md:p-12 text-white shadow-xl mb-10 relative overflow-hidden">
+                <div class="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
+                    <div class="md:col-span-2 space-y-4">
+                        <span class="inline-block px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-xs font-semibold tracking-wider uppercase">
+                            Chào mừng đến với không gian học tập số
+                        </span>
+                        <h1 class="text-3xl md:text-5xl font-bold leading-tight">
+                            Thầy Nguyễn Văn A
+                        </h1>
+                        <p class="text-blue-100 text-lg md:text-xl font-light">
+                            Thạc sĩ Phương pháp Giảng dạy • Giáo viên bộ môn Khoa học Tự nhiên & Tiếng Anh Chuyên ngành (CLIL)
+                        </p>
+                        <p class="text-sm md:text-base text-blue-50 leading-relaxed max-w-2xl pt-2">
+                            "Giáo dục không phải là việc đổ đầy một bình nước, mà là thắp sáng một ngọn lửa." Trang web này là nơi lưu trữ tài nguyên học tập mở, từ vựng song ngữ và hệ thống tự đánh giá dành cho học sinh và đồng nghiệp.
+                        </p>
+                        <div class="pt-4 flex flex-wrap gap-3">
+                            <button onclick="switchTab('clil')" class="px-6 py-3 bg-accent hover:bg-amber-600 text-slate-900 font-bold rounded-xl shadow-md transition transform hover:-translate-y-0.5">
+                                <i class="fa-solid fa-book-open mr-2"></i> Học Song ngữ ngay
+                            </button>
+                            <button onclick="switchTab('quiz')" class="px-6 py-3 bg-white/15 hover:bg-white/25 backdrop-blur-sm text-white font-semibold rounded-xl border border-white/30 transition">
+                                <i class="fa-solid fa-pen-to-square mr-2"></i> Vào phòng thi
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Ảnh chân dung giáo viên -->
+                    <div class="flex justify-center">
+                        <div class="relative w-48 h-48 md:w-64 md:h-64 rounded-full p-2 bg-white/20 backdrop-blur-md shadow-2xl">
+                            <img src="https://images.unsplash.com/photo-1568602471122-7832951cc4c5?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" 
+                                 onerror="this.src='https://placehold.co/400x400/1e3a8a/ffffff?text=Thay+Giao'"
+                                 alt="Chân dung giáo viên" 
+                                 class="w-full h-full object-cover rounded-full border-4 border-white">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3 Cột Triết lý & Chuyên môn -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition">
+                    <div class="w-12 h-12 rounded-xl bg-blue-100 text-primary flex items-center justify-center text-xl mb-4">
+                        <i class="fa-solid fa-lightbulb"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800 mb-2">Triết lý Giáo dục</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Lấy người học làm trung tâm. Khuyến khích tư duy phản biện, tự chủ trong học tập và ứng dụng kiến thức vào giải quyết các vấn đề thực tiễn cuộc sống.
+                    </p>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition">
+                    <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl mb-4">
+                        <i class="fa-solid fa-earth-americas"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800 mb-2">Phương pháp CLIL</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Tích hợp Nội dung và Ngôn ngữ (Content and Language Integrated Learning), giúp học sinh vừa nắm vững kiến thức chuyên môn vừa làm chủ tiếng Anh học thuật.
+                    </p>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl mb-4">
+                        <i class="fa-solid fa-microchip"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800 mb-2">Chuyển đổi số</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Ứng dụng công nghệ thông tin trong soạn giảng, xây dựng kho học liệu mở và hệ thống kiểm tra đánh giá trực tuyến minh bạch, khách quan.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Thông tin liên hệ -->
+            <div class="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-slate-200 flex flex-col md:flex-row justify-between items-center gap-6">
+                <div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-1">Thông tin Liên hệ & Kết nối</h3>
+                    <p class="text-slate-500 text-sm">Quý phụ huynh, học sinh và đồng nghiệp có thể liên hệ trao đổi chuyên môn qua các kênh dưới đây:</p>
+                </div>
+                <div class="flex flex-wrap gap-4 text-sm font-medium">
+                    <a href="mailto:giaovien@truonghoc.edu.vn" class="flex items-center px-4 py-2.5 bg-slate-100 hover:bg-slate-200 rounded-xl text-slate-700 transition">
+                        <i class="fa-solid fa-envelope text-primary mr-2"></i> giaovien@truonghoc.edu.vn
+                    </a>
+                    <span class="flex items-center px-4 py-2.5 bg-slate-100 rounded-xl text-slate-700">
+                        <i class="fa-solid fa-phone text-emerald-600 mr-2"></i> 0901.234.567
+                    </span>
+                    <span class="flex items-center px-4 py-2.5 bg-slate-100 rounded-xl text-slate-700">
+                        <i class="fa-solid fa-school text-amber-600 mr-2"></i> Trường THPT Chuyên Tỉnh
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ----------------------------------------------------------------- -->
+        <!-- MỤC 2: HỒ SƠ NĂNG LỰC & TÀI LIỆU (PORTFOLIO & GOOGLE DRIVE)       -->
+        <!-- ----------------------------------------------------------------- -->
+        <section id="tab-portfolio" class="tab-content hidden">
+            <div class="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl md:text-3xl font-bold text-slate-800">Hồ sơ Năng lực & Kho Học liệu</h2>
+                    <p class="text-slate-600 text-sm mt-1">Tài liệu được đồng bộ trực tiếp từ Google Drive (Chế độ chỉ xem). Tự động cập nhật khi có bài giảng mới.</p>
+                </div>
+                <!-- Bộ lọc thư mục nhanh -->
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="changeDriveFolder('1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms', this)" class="drive-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-primary text-white shadow-sm transition">
+                        <i class="fa-solid fa-book mr-1.5"></i> Giáo án & Bài giảng
+                    </button>
+                    <button onclick="changeDriveFolder('1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms', this)" class="drive-tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition">
+                        <i class="fa-solid fa-award mr-1.5"></i> Sáng kiến Kinh nghiệm
+                    </button>
+                    <button onclick="changeDriveFolder('1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms', this)" class="drive-tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition">
+                        <i class="fa-solid fa-certificate mr-1.5"></i> Chứng chỉ & Hồ sơ
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hướng dẫn cấu hình Drive cho giáo viên (Có thể ẩn đi sau khi cài đặt) -->
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6 flex items-start gap-3 text-sm text-amber-800">
+                <i class="fa-solid fa-circle-info text-amber-600 mt-0.5 text-base"></i>
+                <div>
+                    <strong>Ghi chú kỹ thuật cho Thầy:</strong> Để hiển thị thư mục Drive thật của thầy, thầy chỉ cần mở thư mục trên Google Drive -> Chọn <em>Chia sẻ (Bất kỳ ai có đường liên kết - Người xem)</em> -> Copy đoạn mã ID trên thanh địa chỉ (sau chữ <code>folders/</code>) và dán vào hàm <code>changeDriveFolder</code> trong code.
+                </div>
+            </div>
+
+            <!-- Khung nhúng Google Drive -->
+            <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+                <div class="bg-slate-100 px-4 py-3 border-b border-slate-200 flex justify-between items-center">
+                    <div class="flex items-center space-x-2 text-sm font-medium text-slate-700">
+                        <i class="fa-brands fa-google-drive text-emerald-600 text-lg"></i>
+                        <span>Thư mục Google Drive Trực tuyến (Chế độ Xem danh sách)</span>
+                    </div>
+                    <span class="text-xs bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full font-semibold">Đã đồng bộ</span>
+                </div>
+                
+                <!-- Iframe nhúng Drive -->
+                <div class="w-full h-[550px] bg-slate-50 relative">
+                    <!-- Lưu ý: Dưới đây là iframe mẫu trỏ tới thư mục công khai của Google Drive -->
+                    <iframe id="drive-iframe" 
+                            src="https://drive.google.com/embeddedfolderview?id=0B1iqp0kGPjWsNDg5NWFlOTEtMmIzZC00NmIzLWE0M2YtM2Y2MjE2YjQ5NjIz#list" 
+                            class="w-full h-full border-0"
+                            title="Google Drive Portfolio">
+                    </iframe>
+                </div>
+            </div>
+        </section>
+
+        <!-- ----------------------------------------------------------------- -->
+        <!-- MỤC 3: GÓC SONG NGỮ / CLIL (BILINGUAL CORNER)                     -->
+        <!-- ----------------------------------------------------------------- -->
+        <section id="tab-clil" class="tab-content hidden">
+            <div class="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl md:text-3xl font-bold text-slate-800">Góc Học Tập Song Ngữ (CLIL)</h2>
+                    <p class="text-slate-600 text-sm mt-1">Tra cứu thuật ngữ chuyên ngành, luyện nghe phát âm chuẩn và ôn tập với thẻ Flashcard 2 mặt.</p>
+                </div>
+                
+                <!-- Chọn chủ đề bài học -->
+                <div class="flex items-center space-x-2">
+                    <label for="topic-select" class="text-sm font-semibold text-slate-700">Chủ đề:</label>
+                    <select id="topic-select" onchange="loadClilTopic()" class="bg-white border border-slate-300 text-slate-800 text-sm rounded-xl focus:ring-primary focus:border-primary block p-2.5 font-medium shadow-sm">
+                        <option value="biology">Bài 1: Tế bào & Di truyền (Biology)</option>
+                        <option value="physics">Bài 2: Cơ học & Năng lượng (Physics)</option>
+                        <option value="chemistry">Bài 3: Phản ứng Hóa học (Chemistry)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Cột trái (7 phần): Bảng thuật ngữ chuyên ngành + Phát âm -->
+                <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="p-4 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
+                        <h3 class="font-bold text-slate-800"><i class="fa-solid fa-list-ul text-primary mr-2"></i> Bảng Thuật Ngữ Chuyên Ngành</h3>
+                        <span class="text-xs text-slate-500">Bấm biểu tượng loa để nghe phát âm</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100/70 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                                    <th class="p-3.5 font-semibold">Thuật ngữ (English)</th>
+                                    <th class="p-3.5 font-semibold">Phiên âm</th>
+                                    <th class="p-3.5 font-semibold">Nghĩa Tiếng Việt</th>
+                                    <th class="p-3.5 font-semibold text-center">Nghe</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vocab-table-body" class="divide-y divide-slate-100 text-sm">
+                                <!-- Dữ liệu sẽ được render bằng JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Cột phải (5 phần): Thẻ ghi nhớ Flashcard lật 2 mặt -->
+                <div class="lg:col-span-5 flex flex-col">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex-grow flex flex-col justify-between">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-bold text-slate-800"><i class="fa-solid fa-clone text-accent mr-2"></i> Thẻ Ghi Nhớ (Flashcard)</h3>
+                            <span id="flashcard-counter" class="text-xs font-bold bg-blue-100 text-primary px-3 py-1 rounded-full">1 / 5</span>
+                        </div>
+
+                        <!-- Khung thẻ 3D -->
+                        <div class="perspective-1000 w-full h-64 my-2 cursor-pointer" onclick="flipCard()">
+                            <div id="flashcard-inner" class="relative w-full h-full text-center transition-transform duration-500 transform-style-3d">
+                                <!-- Mặt trước (Tiếng Anh) -->
+                                <div class="absolute w-full h-full backface-hidden bg-gradient-to-br from-blue-50 to-indigo-50 border-2 border-blue-200 rounded-2xl p-6 flex flex-col justify-center items-center shadow-inner">
+                                    <span class="text-xs uppercase tracking-widest text-blue-500 font-bold mb-2">Thuật ngữ Tiếng Anh</span>
+                                    <h4 id="fc-front-word" class="text-2xl md:text-3xl font-bold text-primary mb-2">Photosynthesis</h4>
+                                    <p id="fc-front-phonetic" class="text-slate-500 font-mono text-sm mb-4">/ˌfəʊ.təʊˈsɪn.θə.sɪs/</p>
+                                    <button onclick="event.stopPropagation(); speakCurrentCard()" class="px-4 py-2 bg-white hover:bg-blue-600 hover:text-white text-primary rounded-full shadow-sm border border-blue-200 text-xs font-semibold transition flex items-center gap-1.5">
+                                        <i class="fa-solid fa-volume-high"></i> Nghe phát âm
+                                    </button>
+                                    <span class="absolute bottom-3 text-[11px] text-slate-400"><i class="fa-solid fa-rotate mr-1"></i> Chạm vào thẻ để lật xem nghĩa</span>
+                                </div>
+
+                                <!-- Mặt sau (Tiếng Việt & Ví dụ) -->
+                                <div class="absolute w-full h-full backface-hidden rotate-y-180 bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-200 rounded-2xl p-6 flex flex-col justify-center items-center shadow-inner">
+                                    <span class="text-xs uppercase tracking-widest text-amber-600 font-bold mb-2">Nghĩa Tiếng Việt</span>
+                                    <h4 id="fc-back-meaning" class="text-2xl font-bold text-slate-800 mb-3">Quá trình quang hợp</h4>
+                                    <p id="fc-back-example" class="text-xs md:text-sm text-slate-600 italic bg-white/70 p-3 rounded-xl border border-amber-100">
+                                        "Plants use photosynthesis to convert light energy into chemical energy."
+                                    </p>
+                                    <span class="absolute bottom-3 text-[11px] text-slate-400"><i class="fa-solid fa-rotate mr-1"></i> Chạm để quay lại</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Nút điều hướng Flashcard -->
+                        <div class="flex justify-between items-center mt-6 pt-4 border-t border-slate-100">
+                            <button onclick="prevCard()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold transition flex items-center">
+                                <i class="fa-solid fa-chevron-left mr-2"></i> Thẻ trước
+                            </button>
+                            <button onclick="flipCard()" class="px-4 py-2.5 bg-blue-50 hover:bg-blue-100 text-primary rounded-xl text-sm font-semibold transition">
+                                <i class="fa-solid fa-repeat mr-1"></i> Lật thẻ
+                            </button>
+                            <button onclick="nextCard()" class="px-4 py-2.5 bg-primary hover:bg-blue-800 text-white rounded-xl text-sm font-semibold transition flex items-center shadow-sm">
+                                Thẻ tiếp <i class="fa-solid fa-chevron-right ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ----------------------------------------------------------------- -->
+        <!-- MỤC 4: PHÒNG THI TRẮC NGHIỆM (ONLINE QUIZ)                        -->
+        <!-- ----------------------------------------------------------------- -->
+        <section id="tab-quiz" class="tab-content hidden">
+            <div class="max-w-3xl mx-auto">
+                
+                <!-- Màn hình 1: Nhập thông tin thí sinh -->
+                <div id="quiz-start-screen" class="bg-white rounded-3xl shadow-md border border-slate-200 p-6 md:p-10">
+                    <div class="text-center mb-8">
+                        <div class="w-16 h-16 bg-blue-100 text-primary rounded-2xl flex items-center justify-center text-3xl mx-auto mb-4">
+                            <i class="fa-solid fa-file-signature"></i>
+                        </div>
+                        <h2 class="text-2xl md:text-3xl font-bold text-slate-800">Phòng Thi Trắc Nghiệm Trực Tuyến</h2>
+                        <p class="text-slate-500 text-sm mt-2">Bài kiểm tra đánh giá năng lực định kỳ • Thời gian: 10 phút • Số lượng: 5 câu hỏi</p>
+                    </div>
+
+                    <!-- Quy chế thi -->
+                    <div class="bg-blue-50/70 border border-blue-100 rounded-2xl p-4 mb-6 text-sm text-slate-700 space-y-2">
+                        <h4 class="font-bold text-primary"><i class="fa-solid fa-shield-halved mr-1.5"></i> Quy định phòng thi:</h4>
+                        <ul class="list-disc list-inside space-y-1 text-slate-600">
+                            <li>Hệ thống tự động <strong>trộn ngẫu nhiên</strong> thứ tự câu hỏi và đáp án cho từng học sinh.</li>
+                            <li>Không thoát khỏi màn hình hoặc chuyển sang tab khác trong quá trình làm bài (hệ thống sẽ ghi nhận cảnh báo).</li>
+                            <li>Điểm số sẽ được tự động chấm và gửi trực tiếp về bảng điểm Google Sheets của giáo viên.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Form điền thông tin -->
+                    <form id="student-info-form" onsubmit="startQuiz(event)" class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">Họ và tên học sinh <span class="text-red-500">*</span></label>
+                                <input type="text" id="student-name" required placeholder="Ví dụ: Nguyễn Trần Minh Anh" 
+                                       class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">Lớp <span class="text-red-500">*</span></label>
+                                <input type="text" id="student-class" required placeholder="Ví dụ: 11A1" 
+                                       class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition">
+                            </div>
+                        </div>
+                        <div class="pt-4">
+                            <button type="submit" class="w-full py-3.5 bg-primary hover:bg-blue-800 text-white font-bold rounded-xl shadow-lg transition transform hover:-translate-y-0.5 text-base">
+                                <i class="fa-solid fa-play mr-2"></i> Bắt đầu làm bài thi
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Màn hình 2: Đang làm bài thi -->
+                <div id="quiz-active-screen" class="hidden space-y-6">
+                    <!-- Thanh trạng thái trên cùng (Thông tin + Đồng hồ) -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap justify-between items-center gap-4 sticky top-20 z-40">
+                        <div>
+                            <span class="text-xs text-slate-500 block">Thí sinh:</span>
+                            <span id="display-student-info" class="font-bold text-slate-800 text-sm md:text-base">Nguyễn Văn A - 11A1</span>
+                        </div>
+                        
+                        <div class="flex items-center space-x-3">
+                            <div id="tab-warning-badge" class="hidden bg-red-100 text-red-700 px-3 py-1.5 rounded-xl text-xs font-bold animate-pulse">
+                                <i class="fa-solid fa-triangle-exclamation mr-1"></i> Cảnh báo rời tab: <span id="warning-count">0</span>
+                            </div>
+                            <div class="bg-amber-50 border border-amber-200 px-4 py-2 rounded-xl flex items-center space-x-2 text-amber-700 font-mono font-bold text-lg">
+                                <i class="fa-regular fa-clock"></i>
+                                <span id="quiz-timer">10:00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Danh sách câu hỏi -->
+                    <div id="quiz-questions-container" class="space-y-6">
+                        <!-- Các câu hỏi đã trộn sẽ được render ở đây -->
+                    </div>
+
+                    <!-- Nút nộp bài -->
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex justify-between items-center">
+                        <span class="text-sm text-slate-500">Vui lòng kiểm tra kỹ các đáp án trước khi nộp.</span>
+                        <button onclick="confirmSubmitQuiz()" class="px-8 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md transition">
+                            <i class="fa-solid fa-paper-plane mr-2"></i> Nộp bài thi
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Màn hình 3: Kết quả & Gửi Google Sheets -->
+                <div id="quiz-result-screen" class="hidden bg-white rounded-3xl shadow-md border border-slate-200 p-8 text-center">
+                    <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-4xl mx-auto mb-4">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-slate-800 mb-1">Hoàn Thành Bài Thi!</h3>
+                    <p id="result-student-info" class="text-slate-500 text-sm mb-6">Học sinh: ... - Lớp: ...</p>
+
+                    <div class="bg-slate-50 rounded-2xl p-6 max-w-md mx-auto mb-6 border border-slate-200">
+                        <span class="text-xs uppercase tracking-wider text-slate-500 font-bold">Điểm số của bạn</span>
+                        <div class="text-5xl font-extrabold text-primary my-2" id="result-score">8.0 / 10</div>
+                        <p class="text-sm text-slate-600" id="result-detail">Trả lời đúng 4/5 câu hỏi</p>
+                    </div>
+
+                    <!-- Trạng thái đồng bộ Google Sheets -->
+                    <div id="sheets-sync-status" class="max-w-md mx-auto mb-8 p-3.5 rounded-xl bg-blue-50 text-blue-700 text-sm font-medium flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-spinner fa-spin"></i> Đang gửi kết quả về Google Sheets của giáo viên...
+                    </div>
+
+                    <button onclick="resetQuiz()" class="px-6 py-3 bg-slate-800 hover:bg-slate-900 text-white font-semibold rounded-xl transition">
+                        <i class="fa-solid fa-rotate-right mr-2"></i> Quay lại màn hình chính
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="bg-white border-t border-slate-200 mt-12 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center text-sm text-slate-500 gap-4">
+            <p>© 2026 Cổng Thông Tin Học Liệu Số - Thầy Nguyễn Văn A. All rights reserved.</p>
+            <p class="flex items-center gap-1">
+                Thiết kế hỗ trợ giảng dạy 4.0 <i class="fa-solid fa-heart text-red-500 mx-1"></i> GitHub Pages Ready
+            </p>
+        </div>
+    </footer>
+
+    <!-- ================= HỘP THOẠI THÔNG BÁO TÙY CHỈNH (THAY THẾ ALERT/CONFIRM) ================= -->
+    <div id="custom-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl transform transition-all">
+            <div class="flex items-center gap-3 mb-3">
+                <div id="modal-icon" class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-circle-question"></i>
+                </div>
+                <h3 id="modal-title" class="text-lg font-bold text-slate-800">Xác nhận nộp bài</h3>
+            </div>
+            <p id="modal-message" class="text-slate-600 text-sm mb-6 leading-relaxed">
+                Bạn có chắc chắn muốn nộp bài thi ngay bây giờ không? Sau khi nộp bạn không thể sửa lại đáp án.
+            </p>
+            <div class="flex justify-end gap-3" id="modal-actions">
+                <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Hủy bỏ</button>
+                <button onclick="submitQuiz()" class="px-5 py-2 rounded-xl text-sm font-semibold bg-primary hover:bg-blue-800 text-white shadow-sm transition">Đồng ý nộp</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= JAVASCRIPT LOGIC ================= -->
+    <script>
+        /* ----------------------------------------------------------------------
+           1. QUẢN LÝ ĐIỀU HƯỚNG (NAVIGATION)
+        ---------------------------------------------------------------------- */
+        function switchTab(tabId) {
+            // Ẩn tất cả các tab
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.add('hidden');
+                el.classList.remove('block');
+            });
+            // Hiển thị tab được chọn
+            const targetTab = document.getElementById('tab-' + tabId);
+            if (targetTab) {
+                targetTab.classList.remove('hidden');
+                targetTab.classList.add('block');
+            }
+
+            // Cập nhật trạng thái nút trên menu
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-50', 'text-primary', 'font-semibold');
+                btn.classList.add('text-slate-600', 'font-medium');
+            });
+            const activeBtn = document.getElementById('nav-' + tabId);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-600', 'font-medium');
+                activeBtn.classList.add('bg-blue-50', 'text-primary', 'font-semibold');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        /* ----------------------------------------------------------------------
+           2. QUẢN LÝ NHÚNG GOOGLE DRIVE (PORTFOLIO)
+        ---------------------------------------------------------------------- */
+        function changeDriveFolder(folderId, btnElement) {
+            // Cập nhật giao diện nút đang chọn
+            document.querySelectorAll('.drive-tab-btn').forEach(btn => {
+                btn.classList.remove('bg-primary', 'text-white', 'font-semibold', 'shadow-sm');
+                btn.classList.add('bg-white', 'text-slate-600', 'font-medium', 'border', 'border-slate-200');
+            });
+            btnElement.classList.remove('bg-white', 'text-slate-600', 'font-medium', 'border', 'border-slate-200');
+            btnElement.classList.add('bg-primary', 'text-white', 'font-semibold', 'shadow-sm');
+
+            // Cập nhật đường dẫn iframe Drive (Chế độ list)
+            // Lưu ý: Thầy thay thế ID thư mục thật của thầy vào tham số khi gọi hàm ở HTML
+            const iframe = document.getElementById('drive-iframe');
+            iframe.src = `https://drive.google.com/embeddedfolderview?id=${folderId}#list`;
+        }
+
+        /* ----------------------------------------------------------------------
+           3. GÓC SONG NGỮ / CLIL (TỪ VỰNG, PHÁT ÂM WEB SPEECH API, FLASHCARD)
+        ---------------------------------------------------------------------- */
+        const clilDatabase = {
+            biology: [
+                { en: "Photosynthesis", phonetic: "/ˌfəʊ.təʊˈsɪn.θə.sɪs/", vi: "Quá trình quang hợp", ex: "Plants use photosynthesis to convert light energy into chemical energy." },
+                { en: "Chromosome", phonetic: "/ˈkrəʊ.mə.səʊm/", vi: "Nhiễm sắc thể", ex: "Humans typically have 23 pairs of chromosomes in each cell." },
+                { en: "Mitochondria", phonetic: "/ˌmaɪ.təʊˈkɒn.dri.ə/", vi: "Ti thể (nhà máy năng lượng tế bào)", ex: "Mitochondria generate most of the chemical energy needed to power the cell." },
+                { en: "Ecosystem", phonetic: "/ˈiː.kəʊˌsɪs.təm/", vi: "Hệ sinh thái", ex: "Pollution can severely damage the delicate marine ecosystem." },
+                { en: "Biodiversity", phonetic: "/ˌbaɪ.əʊ.daɪˈvɜː.sə.ti/", vi: "Đa dạng sinh học", ex: "Tropical rainforests are known for their rich biodiversity." }
+            ],
+            physics: [
+                { en: "Acceleration", phonetic: "/əkˌsel.əˈreɪ.ʃən/", vi: "Gia tốc", ex: "Acceleration is the rate of change of velocity of an object." },
+                { en: "Momentum", phonetic: "/məˈmen.təm/", vi: "Động lượng", ex: "The momentum of an object depends on its mass and velocity." },
+                { en: "Thermodynamics", phonetic: "/ˌθɜː.məʊ.daɪˈnæm.ɪks/", vi: "Nhiệt động lực học", ex: "The laws of thermodynamics govern heat and energy transfer." },
+                { en: "Electromagnetic", phonetic: "/iˌlek.trəʊ.mæɡˈnet.ɪk/", vi: "Điện từ", ex: "Light is a form of electromagnetic radiation." },
+                { en: "Gravity", phonetic: "/ˈɡræv.ə.ti/", vi: "Trọng lực / Lực hấp dẫn", ex: "Gravity keeps the planets in orbit around the sun." }
+            ],
+            chemistry: [
+                { en: "Catalyst", phonetic: "/ˈkæt.əl.ɪst/", vi: "Chất xúc tác", ex: "Enzymes act as biological catalysts in living organisms." },
+                { en: "Covalent bond", phonetic: "/ˌkəʊ.veɪ.lənt ˈbɒnd/", vi: "Liên kết cộng hóa trị", ex: "A water molecule is formed by covalent bonds between hydrogen and oxygen." },
+                { en: "Oxidation", phonetic: "/ˌɒk.sɪˈdeɪ.ʃən/", vi: "Sự oxi hóa", ex: "Rusting of iron is a common example of oxidation." },
+                { en: "Precipitate", phonetic: "/prɪˈsɪp.ɪ.teɪt/", vi: "Chất kết tủa", ex: "Mixing the two clear solutions formed a white precipitate." },
+                { en: "Equilibrium", phonetic: "/ˌiː.kwɪˈlɪb.ri.əm/", vi: "Trạng thái cân bằng", ex: "Chemical equilibrium occurs when forward and reverse reaction rates are equal." }
+            ]
+        };
+
+        let currentTopicList = [];
+        let currentCardIndex = 0;
+        let isCardFlipped = false;
+
+        // Hàm phát âm tiếng Anh chuẩn sử dụng Web Speech API có sẵn của trình duyệt
+        function speakEnglish(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // Dừng âm thanh đang phát (nếu có)
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US'; // Giọng Mỹ chuẩn
+                utterance.rate = 0.9;     // Tốc độ đọc hơi chậm một chút để học sinh dễ nghe
+                window.speechSynthesis.speak(utterance);
+            } else {
+                showModal("Thông báo", "Trình duyệt của bạn không hỗ trợ tính năng đọc văn bản tự động.", false);
+            }
+        }
+
+        function loadClilTopic() {
+            const topic = document.getElementById('topic-select').value;
+            currentTopicList = clilDatabase[topic] || clilDatabase.biology;
+            currentCardIndex = 0;
+            
+            // Render bảng thuật ngữ
+            const tbody = document.getElementById('vocab-table-body');
+            tbody.innerHTML = '';
+            currentTopicList.forEach((item, index) => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-blue-50/50 transition cursor-pointer";
+                tr.onclick = () => {
+                    currentCardIndex = index;
+                    updateFlashcardUI();
+                };
+                tr.innerHTML = `
+                    <td class="p-3.5 font-bold text-primary">${item.en}</td>
+                    <td class="p-3.5 font-mono text-xs text-slate-500">${item.phonetic}</td>
+                    <td class="p-3.5 text-slate-700 font-medium">${item.vi}</td>
+                    <td class="p-3.5 text-center">
+                        <button onclick="event.stopPropagation(); speakEnglish('${item.en}')" 
+                                class="w-9 h-9 rounded-full bg-blue-100 hover:bg-primary text-primary hover:text-white transition inline-flex items-center justify-center"
+                                title="Nghe phát âm">
+                            <i class="fa-solid fa-volume-high text-xs"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            updateFlashcardUI();
+        }
+
+        function updateFlashcardUI() {
+            const cardInner = document.getElementById('flashcard-inner');
+            // Đưa thẻ về mặt trước nếu đang lật
+            if (isCardFlipped) {
+                cardInner.classList.remove('rotate-y-180');
+                isCardFlipped = false;
+            }
+
+            const item = currentTopicList[currentCardIndex];
+            document.getElementById('fc-front-word').textContent = item.en;
+            document.getElementById('fc-front-phonetic').textContent = item.phonetic;
+            document.getElementById('fc-back-meaning').textContent = item.vi;
+            document.getElementById('fc-back-example').textContent = `"${item.ex}"`;
+            document.getElementById('flashcard-counter').textContent = `${currentCardIndex + 1} / ${currentTopicList.length}`;
+        }
+
+        function flipCard() {
+            const cardInner = document.getElementById('flashcard-inner');
+            isCardFlipped = !isCardFlipped;
+            if (isCardFlipped) {
+                cardInner.classList.add('rotate-y-180');
+            } else {
+                cardInner.classList.remove('rotate-y-180');
+            }
+        }
+
+        function nextCard() {
+            currentCardIndex = (currentCardIndex + 1) % currentTopicList.length;
+            updateFlashcardUI();
+        }
+
+        function prevCard() {
+            currentCardIndex = (currentCardIndex - 1 + currentTopicList.length) % currentTopicList.length;
+            updateFlashcardUI();
+        }
+
+        function speakCurrentCard() {
+            const item = currentTopicList[currentCardIndex];
+            if (item) speakEnglish(item.en);
+        }
+
+        /* ----------------------------------------------------------------------
+           4. PHÒNG THI TRẮC NGHIỆM (TRỘN ĐỀ, ĐẾM NGƯỢC, CHỐNG GIAN LẬN, SHEETS)
+        ---------------------------------------------------------------------- */
+        // Ngân hàng câu hỏi mẫu (Thầy có thể thêm bao nhiêu câu tùy ý)
+        const rawQuestions = [
+            {
+                id: 1,
+                question: "Bào quan nào được mệnh danh là 'nhà máy năng lượng' của tế bào nhân thực (Mitochondria)?",
+                options: [
+                    "Ti thể (Mitochondria)",
+                    "Lục lạp (Chloroplast)",
+                    "Bộ máy Golgi (Golgi apparatus)",
+                    "Lưới nội chất (Endoplasmic reticulum)"
+                ],
+                correctAnswer: "Ti thể (Mitochondria)"
+            },
+            {
+                id: 2,
+                question: "Thuật ngữ tiếng Anh 'Photosynthesis' có nghĩa là gì?",
+                options: [
+                    "Quá trình quang hợp",
+                    "Quá trình hô hấp tế bào",
+                    "Sự phân chia tế bào",
+                    "Quá trình thẩm thấu"
+                ],
+                correctAnswer: "Quá trình quang hợp"
+            },
+            {
+                id: 3,
+                question: "Theo định luật II Newton, gia tốc (Acceleration) của một vật tỉ lệ thuận với đại lượng nào?",
+                options: [
+                    "Lực tác dụng lên vật",
+                    "Khối lượng của vật",
+                    "Thể tích của vật",
+                    "Vận tốc ban đầu"
+                ],
+                correctAnswer: "Lực tác dụng lên vật"
+            },
+            {
+                id: 4,
+                question: "Trong phản ứng hóa học, chất làm tăng tốc độ phản ứng nhưng không bị tiêu hao sau phản ứng gọi là gì?",
+                options: [
+                    "Chất xúc tác (Catalyst)",
+                    "Chất kết tủa (Precipitate)",
+                    "Chất oxi hóa (Oxidizing agent)",
+                    "Dung môi (Solvent)"
+                ],
+                correctAnswer: "Chất xúc tác (Catalyst)"
+            },
+            {
+                id: 5,
+                question: "Bộ nhiễm sắc thể (Chromosome) ở người bình thường có bao nhiêu cặp?",
+                options: [
+                    "23 cặp",
+                    "22 cặp",
+                    "46 cặp",
+                    "24 cặp"
+                ],
+                correctAnswer: "23 cặp"
+            }
+        ];
+
+        let activeQuestions = [];
+        let studentData = { name: "", className: "" };
+        let timerInterval = null;
+        let timeRemaining = 600; // 10 phút = 600 giây
+        let tabSwitchWarnings = 0;
+        let isQuizRunning = false;
+
+        // Hàm trộn mảng ngẫu nhiên (Thuật toán Fisher-Yates)
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // Giám sát chống gian lận (chuyển tab / thu nhỏ cửa sổ)
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden && isQuizRunning) {
+                tabSwitchWarnings++;
+                const badge = document.getElementById('tab-warning-badge');
+                const countSpan = document.getElementById('warning-count');
+                badge.classList.remove('hidden');
+                countSpan.textContent = tabSwitchWarnings;
+            }
+        });
+
+        function startQuiz(event) {
+            event.preventDefault();
+            studentData.name = document.getElementById('student-name').value.trim();
+            studentData.className = document.getElementById('student-class').value.trim();
+
+            if (!studentData.name || !studentData.className) return;
+
+            // Thiết lập trạng thái
+            isQuizRunning = true;
+            tabSwitchWarnings = 0;
+            timeRemaining = 600; // 10 phút
+            document.getElementById('tab-warning-badge').classList.add('hidden');
+            document.getElementById('display-student-info').textContent = `${studentData.name} - Lớp ${studentData.className}`;
+
+            // Trộn câu hỏi và trộn cả đáp án của từng câu
+            activeQuestions = shuffleArray(rawQuestions).map(q => ({
+                ...q,
+                shuffledOptions: shuffleArray(q.options)
+            }));
+
+            renderQuizQuestions();
+
+            // Chuyển màn hình
+            document.getElementById('quiz-start-screen').classList.add('hidden');
+            document.getElementById('quiz-result-screen').classList.add('hidden');
+            document.getElementById('quiz-active-screen').classList.remove('hidden');
+
+            // Bắt đầu đếm ngược
+            startTimer();
+        }
+
+        function renderQuizQuestions() {
+            const container = document.getElementById('quiz-questions-container');
+            container.innerHTML = '';
+
+            activeQuestions.forEach((q, qIndex) => {
+                const qCard = document.createElement('div');
+                qCard.className = "bg-white rounded-2xl p-6 shadow-sm border border-slate-200";
+                
+                let optionsHTML = '';
+                q.shuffledOptions.forEach((opt, oIndex) => {
+                    const optionId = `q${qIndex}_opt${oIndex}`;
+                    optionsHTML += `
+                        <label for="${optionId}" class="flex items-center p-3.5 rounded-xl border border-slate-200 hover:bg-blue-50/60 hover:border-blue-300 cursor-pointer transition select-none">
+                            <input type="radio" id="${optionId}" name="question_${qIndex}" value="${opt}" class="w-4 h-4 text-primary focus:ring-primary border-slate-300">
+                            <span class="ml-3 text-slate-700 text-sm md:text-base">${opt}</span>
+                        </label>
+                    `;
+                });
+
+                qCard.innerHTML = `
+                    <div class="flex items-start gap-3 mb-4">
+                        <span class="px-3 py-1 bg-primary text-white text-xs font-bold rounded-lg shrink-0 mt-0.5">Câu ${qIndex + 1}</span>
+                        <h4 class="font-bold text-slate-800 text-base md:text-lg leading-snug">${q.question}</h4>
+                    </div>
+                    <div class="space-y-2.5 pl-0 md:pl-12">
+                        ${optionsHTML}
+                    </div>
+                `;
+                container.appendChild(qCard);
+            });
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    submitQuiz(); // Hết giờ tự động nộp bài
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            const display = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            const timerEl = document.getElementById('quiz-timer');
+            timerEl.textContent = display;
+
+            if (timeRemaining <= 60) {
+                timerEl.parentElement.classList.add('bg-red-50', 'border-red-300', 'text-red-600');
+            }
+        }
+
+        function confirmSubmitQuiz() {
+            showModal(
+                "Xác nhận nộp bài thi",
+                "Thầy/Cô lưu ý: Sau khi bấm đồng ý, bài làm sẽ được khóa và tính điểm ngay lập tức. Bạn chắc chắn muốn nộp chứ?",
+                true
+            );
+        }
+
+        function submitQuiz() {
+            closeModal();
+            clearInterval(timerInterval);
+            isQuizRunning = false;
+
+            // Tính điểm
+            let correctCount = 0;
+            activeQuestions.forEach((q, qIndex) => {
+                const selectedInput = document.querySelector(`input[name="question_${qIndex}"]:checked`);
+                if (selectedInput && selectedInput.value === q.correctAnswer) {
+                    correctCount++;
+                }
+            });
+
+            const total = activeQuestions.length;
+            const scoreOutOf10 = ((correctCount / total) * 10).toFixed(1);
+
+            // Hiển thị kết quả
+            document.getElementById('quiz-active-screen').classList.add('hidden');
+            document.getElementById('quiz-result-screen').classList.remove('hidden');
+            document.getElementById('result-student-info').textContent = `Thí sinh: ${studentData.name} • Lớp: ${studentData.className}`;
+            document.getElementById('result-score').textContent = `${scoreOutOf10} / 10`;
+            document.getElementById('result-detail').textContent = `Trả lời đúng ${correctCount}/${total} câu hỏi (Số lần rời tab: ${tabSwitchWarnings})`;
+
+            // Gửi dữ liệu về Google Sheets qua Google Apps Script Web App
+            sendResultToGoogleSheets({
+                timestamp: new Date().toLocaleString('vi-VN'),
+                name: studentData.name,
+                className: studentData.className,
+                score: scoreOutOf10,
+                correct: `${correctCount}/${total}`,
+                warnings: tabSwitchWarnings
+            });
+        }
+
+        // Hàm gửi dữ liệu sang Google Sheets
+        function sendResultToGoogleSheets(payload) {
+            const statusEl = document.getElementById('sheets-sync-status');
+            
+            // THẦY DÁN ĐƯỜNG LINK WEB APP CỦA GOOGLE APPS SCRIPT VÀO DƯỚI ĐÂY:
+            const GOOGLE_SCRIPT_URL = ""; 
+
+            if (!GOOGLE_SCRIPT_URL) {
+                // Chế độ mô phỏng khi chưa gắn link Apps Script thật
+                setTimeout(() => {
+                    statusEl.className = "max-w-md mx-auto mb-8 p-3.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-sm font-medium flex items-center justify-center gap-2";
+                    statusEl.innerHTML = `<i class="fa-solid fa-circle-check"></i> Đã lưu kết quả thành công! (Chế độ Demo - Sẵn sàng gắn link Google Sheets)`;
+                }, 1200);
+                return;
+            }
+
+            // Gửi request thật nếu đã có URL
+            fetch(GOOGLE_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(() => {
+                statusEl.className = "max-w-md mx-auto mb-8 p-3.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-sm font-medium flex items-center justify-center gap-2";
+                statusEl.innerHTML = `<i class="fa-solid fa-circle-check"></i> Đã đẩy điểm trực tiếp về Google Sheets của giáo viên!`;
+            })
+            .catch(() => {
+                statusEl.className = "max-w-md mx-auto mb-8 p-3.5 rounded-xl bg-red-50 text-red-700 border border-red-200 text-sm font-medium flex items-center justify-center gap-2";
+                statusEl.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i> Lỗi kết nối mạng. Vui lòng chụp màn hình kết quả gửi giáo viên.`;
+            });
+        }
+
+        function resetQuiz() {
+            document.getElementById('student-info-form').reset();
+            document.getElementById('quiz-result-screen').classList.add('hidden');
+            document.getElementById('quiz-start-screen').classList.remove('hidden');
+        }
+
+        /* ----------------------------------------------------------------------
+           5. HỘP THOẠI THÔNG BÁO (MODAL)
+        ---------------------------------------------------------------------- */
+        function showModal(title, message, isConfirm) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            const actions = document.getElementById('modal-actions');
+            
+            if (isConfirm) {
+                actions.innerHTML = `
+                    <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Làm tiếp</button>
+                    <button onclick="submitQuiz()" class="px-5 py-2 rounded-xl text-sm font-semibold bg-primary hover:bg-blue-800 text-white shadow-sm transition">Đồng ý nộp</button>
+                `;
+            } else {
+                actions.innerHTML = `
+                    <button onclick="closeModal()" class="px-5 py-2 rounded-xl text-sm font-semibold bg-primary text-white transition">Đóng</button>
+                `;
+            }
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        /* ----------------------------------------------------------------------
+           KHỞI TẠO DỮ LIỆU KHI TẢI TRANG
+        ---------------------------------------------------------------------- */
+        window.onload = function() {
+            loadClilTopic(); // Tải sẵn bài học CLIL đầu tiên
+        };
+    </script>
+</body>
+</html>
